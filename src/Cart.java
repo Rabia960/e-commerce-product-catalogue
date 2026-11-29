@@ -1,77 +1,53 @@
-
 import java.util.ArrayList;
+import java.util.List;
 
 public class Cart<T extends Discountable> {
+    private List<T> items = new ArrayList<>();
 
-    private ArrayList<T> products = new ArrayList<>();
-
-    // Add product to cart
-    public void addProduct(T product) {
-        products.add(product);
-        System.out.println(product.getName() + " added to cart.");
+    public void addItem(T item) {
+        items.add(item);
+        System.out.println("Added: " + item.getName());
     }
 
-    // Remove product from cart
-    public void removeProduct(int index) {
-        if (index >= 0 && index < products.size()) {
-            System.out.println(
-                products.get(index).getName() + " removed."
-            );
-            products.remove(index);
-        } else {
-            System.out.println("Invalid product index.");
-        }
+    public void removeItem(T item) {
+        items.remove(item);
+        System.out.println("Removed: " + item.getName());
     }
 
-    // Display cart products
-    public void displayCart() {
-
-        System.out.println("\n========== SHOPPING CART ==========");
-
-        if (products.isEmpty()) {
-            System.out.println("Your cart is empty.");
-            return;
-        }
-
-        for (T product : products) {
-
-            System.out.println("\nProduct: " + product.getName());
-            System.out.println("Original Price: Rs. " + product.getPrice());
-            System.out.println("Discount: Rs. " + product.calculateDiscount());
-            System.out.println("Final Price: Rs. " + product.getFinalPrice());
-        }
-
-        System.out.println("\nTotal Discount: Rs. " + getTotalDiscount());
-        System.out.println("Total Amount: Rs. " + getTotal());
+    public List<T> getItems() {
+        return items;
     }
 
-    // Calculate total discount
-    public double getTotalDiscount() {
-
-        double discount = 0;
-
-        for (T product : products) {
-            discount += product.calculateDiscount();
+    public double getTotalOriginalPrice() {
+        double total = 0.0;
+        for (T item : items) {
+            total += item.getPrice();
         }
-
-        return discount;
-    }
-
-    // Calculate final cart amount
-    public double getTotal() {
-
-        double total = 0;
-
-        for (T product : products) {
-            total += product.getFinalPrice();
-        }
-
         return total;
     }
 
-    // Clear cart
-    public void clearCart() {
-        products.clear();
-        System.out.println("Cart cleared successfully.");
+    public double getTotalDiscount() {
+        double totalDiscount = 0.0;
+        for (T item : items) {
+            totalDiscount += item.calculateDiscount();
+        }
+        return totalDiscount;
+    }
+
+    public double checkout() {
+        double finalTotal = 0.0;
+        System.out.println("\n--- Checkout Receipt ---");
+        for (T item : items) {
+            System.out.printf("%s | Original: $%.2f | Discount: -$%.2f | Final: $%.2f%n",
+                    item.getName(),
+                    item.getPrice(),
+                    item.calculateDiscount(),
+                    item.getFinalPrice());
+            finalTotal += item.getFinalPrice();
+        }
+        System.out.println("------------------------");
+        System.out.printf("Total Savings: $%.2f%n", getTotalDiscount());
+        System.out.printf("Total Due:     $%.2f%n", finalTotal);
+        return finalTotal;
     }
 }
